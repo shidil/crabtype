@@ -2,15 +2,9 @@ use std::io;
 
 use color_eyre::eyre::Result;
 use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen};
-use ratatui::{
-    Frame,
-    crossterm::{
-        execute,
-        terminal::{self},
-    },
-    layout::Alignment,
-    style::{Color, Style},
-    widgets::{Block, BorderType, Borders, Paragraph},
+use ratatui::crossterm::{
+    execute,
+    terminal::{self},
 };
 
 use crate::{app::App, event::EventHandler};
@@ -50,31 +44,9 @@ impl Tui {
         Ok(())
     }
 
-    pub fn draw(&mut self, app: &mut App) -> Result<()> {
-        self.terminal.draw(|frame| render(app, frame))?;
+    pub fn draw(&mut self, app: &App) -> Result<()> {
+        self.terminal
+            .draw(|frame| frame.render_widget(app, frame.area()))?;
         Ok(())
     }
-}
-
-fn render(app: &mut App, frame: &mut Frame) {
-    frame.render_widget(
-        Paragraph::new(format!(
-            "
-        Press `Esc`, `Ctrl-C` or `q` to stop running.\n\
-        Press `j` and `k` to increment and decrement the counter respectively.\n\
-        Counter: {}
-      ",
-            app.counter
-        ))
-        .block(
-            Block::default()
-                .title("Counter App")
-                .title_alignment(Alignment::Center)
-                .borders(Borders::ALL)
-                .border_type(BorderType::Rounded),
-        )
-        .style(Style::default().fg(Color::Yellow))
-        .alignment(Alignment::Center),
-        frame.area(),
-    )
 }

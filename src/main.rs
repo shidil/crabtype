@@ -17,8 +17,8 @@ fn main() -> Result<()> {
     let mut tui = Tui::new(terminal, event_handler);
     tui.init()?;
 
-    while !app.should_exit {
-        tui.draw(&mut app)?;
+    while !app.should_exit() {
+        tui.draw(&app)?;
         match tui.events.next()? {
             event::Event::Tick => {}
             event::Event::Key(key_event) => update(&mut app, key_event)?,

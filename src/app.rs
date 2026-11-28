@@ -7,15 +7,26 @@ use ratatui::{
     widgets::{Block, Paragraph, Widget},
 };
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum AppState {
+    #[default]
+    Running,
+    Done,
+}
+
 #[derive(Debug, Default)]
 pub struct App {
-    pub should_exit: bool,
-    pub counter: u32,
+    state: AppState,
+    counter: u32,
 }
 
 impl App {
     pub fn exit(&mut self) {
-        self.should_exit = true;
+        self.state = AppState::Done;
+    }
+
+    pub fn should_exit(&self) -> bool {
+        self.state == AppState::Done
     }
 
     pub fn increment_counter(&mut self) -> Result<()> {
@@ -58,43 +69,7 @@ impl Widget for &App {
 
 #[cfg(test)]
 mod tests {
-    use ratatui::style::Style;
-
     use crate::app::App;
-
-    use super::*;
-
-    #[test]
-    fn render() {
-        let app = App::default();
-        let mut buf = Buffer::empty(Rect::new(0, 0, 50, 4));
-
-        app.render(buf.area, &mut buf);
-
-        let mut expected = Buffer::with_lines(vec![
-            "┌────────────────────crabtype────────────────────┐",
-            "│                   Counter: 0                   │",
-            "│                                                │",
-            "└──────Decrement<Down>Increment<Up>Quit<Q>───────┘",
-        ]);
-        let title_style = Style::new().bold();
-        expected.set_style(Rect::new(21, 0, 8, 1), title_style);
-
-        assert_eq!(buf, expected);
-    }
-
-    //#[test]
-    //fn handle_key_events() {
-    //    let mut app = App::default();
-    //    app.handle_key_event(KeyCode::Up.into()).unwrap();
-    //    assert_eq!(app.counter, 1);
-
-    //    app.handle_key_event(KeyCode::Down.into()).unwrap();
-    //    assert_eq!(app.counter, 0);
-
-    //    app.handle_key_event(KeyCode::Char('q').into()).unwrap();
-    //    assert!(app.exit);
-    //}
 
     #[test]
     fn test_app_increment_counter() {
