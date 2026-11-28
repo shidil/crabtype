@@ -102,7 +102,10 @@ impl Widget for &App {
                     (expected, Style::default().fg(Color::White))
                 }
                 // wrong character typed
-                Some(&actual) => (actual, Style::default().fg(Color::Red)),
+                Some(&actual) => {
+                    let display = if expected == ' ' { actual } else { expected };
+                    (display, Style::default().fg(Color::Red))
+                }
                 // current cursor position - to be typed next
                 None if i == typed_chars.len() => (
                     expected,
