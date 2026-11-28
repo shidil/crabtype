@@ -2,6 +2,7 @@ mod app;
 mod event;
 mod test;
 mod tui;
+mod ui;
 
 use color_eyre::eyre::Result;
 use ratatui::{Terminal, backend::CrosstermBackend};

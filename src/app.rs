@@ -3,12 +3,12 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Layout, Rect},
-    style::{Color, Modifier, Style, Stylize},
-    text::{Line, Span},
-    widgets::{Block, Padding, Paragraph, Widget, Wrap},
+    style::Stylize,
+    text::Line,
+    widgets::{Block, Padding, Widget},
 };
 
-use crate::test::Test;
+use crate::{test::Test, ui::TypingTest};
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum AppState {
@@ -90,40 +90,9 @@ impl Widget for &App {
             .title(title.centered())
             .title_bottom(instructions.centered());
 
-        let target_chars: Vec<char> = self.test.material.chars().collect();
-        let typed_chars: Vec<char> = self.user_input.chars().collect();
-
-        let mut spans = Vec::with_capacity(target_chars.len());
-
-        for (i, &expected) in target_chars.iter().enumerate() {
-            let (ch, style) = match typed_chars.get(i) {
-                // correct at this point
-                Some(&actual) if actual == expected => {
-                    (expected, Style::default().fg(Color::White))
-                }
-                // wrong character typed
-                Some(&actual) => {
-                    let display = if expected == ' ' { actual } else { expected };
-                    (display, Style::default().fg(Color::Red))
-                }
-                // current cursor position - to be typed next
-                None if i == typed_chars.len() => (
-                    expected,
-                    Style::default()
-                        .fg(Color::Gray)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                // not typed yet
-                None => (expected, Style::default().fg(Color::Gray)),
-            };
-            spans.push(Span::styled(ch.to_string(), style));
-        }
-
-        Paragraph::new(Line::from(spans))
-            .centered()
-            .wrap(Wrap { trim: false })
-            .block(block)
-            .render(layout[0], buf);
+        let block_inner = block.inner(area);
+        block.render(layout[0], buf);
+        TypingTest::new(&self.test.material, &self.user_input).render(block_inner, buf);
     }
 }
 
