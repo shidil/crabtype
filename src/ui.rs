@@ -1,9 +1,9 @@
 use ratatui::{
     buffer::Buffer,
-    layout::Rect,
-    style::{Color, Modifier, Style, Styled},
+    layout::{Alignment, Constraint, Layout, Rect},
+    style::{Color, Style},
     text::{Line, Span},
-    widgets::{Paragraph, Widget, Wrap},
+    widgets::{Block, BorderType, Padding, Paragraph, Widget, Wrap},
 };
 
 pub struct TypingTest {
@@ -75,9 +75,17 @@ impl Widget for &TypingTest {
             }
         }
 
+        let layout = Layout::vertical([Constraint::Length(16), Constraint::Fill(1)]);
+        let [top_area, _] = area.layout(&layout);
+
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .padding(Padding::uniform(4));
+
         Paragraph::new(Line::from(spans))
-            .centered()
+            .alignment(Alignment::Left)
             .wrap(Wrap { trim: false })
-            .render(area, buf);
+            .block(block)
+            .render(top_area, buf);
     }
 }

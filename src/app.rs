@@ -2,10 +2,10 @@ use color_eyre::eyre::Result;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     buffer::Buffer,
-    layout::{Constraint, Direction, Layout, Rect},
+    layout::{Alignment, Constraint, Direction, Layout, Margin, Rect},
     style::Stylize,
     text::Line,
-    widgets::{Block, Padding, Widget},
+    widgets::{Block, Borders, Padding, Paragraph, Widget},
 };
 
 use crate::{test::Test, ui::TypingTest};
@@ -80,19 +80,26 @@ impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let layout = Layout::default()
             .direction(Direction::Vertical)
-            .constraints(vec![Constraint::Percentage(50), Constraint::Percentage(50)])
-            .split(area);
+            .constraints(vec![
+                Constraint::Length(2),
+                Constraint::Fill(1),
+                Constraint::Length(6),
+            ]);
+        let [header, body, _] = area.inner(Margin::new(2, 1)).layout(&layout);
 
         let title = Line::from("crabtype".bold());
-        let instructions = Line::from(vec!["Type the text shown".into()]);
-        let block = Block::bordered()
-            .padding(Padding::uniform(4))
-            .title(title.centered())
-            .title_bottom(instructions.centered());
+        let block = Block::new()
+            .borders(Borders::BOTTOM)
+            .padding(Padding::horizontal(1));
 
-        let block_inner = block.inner(area);
-        block.render(layout[0], buf);
-        TypingTest::new(&self.test.material, &self.user_input).render(block_inner, buf);
+        let test = body.inner(Margin::new(20, 2));
+
+        Paragraph::new(title)
+            .block(block)
+            .alignment(Alignment::Left)
+            .render(header, buf);
+
+        TypingTest::new(&self.test.material, &self.user_input).render(test, buf);
     }
 }
 
