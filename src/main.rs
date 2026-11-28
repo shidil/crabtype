@@ -3,7 +3,6 @@ mod event;
 mod tui;
 
 use color_eyre::eyre::Result;
-use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::{Terminal, backend::CrosstermBackend};
 
 use crate::{event::EventHandler, tui::Tui};
@@ -21,20 +20,10 @@ fn main() -> Result<()> {
         tui.draw(&app)?;
         match tui.events.next()? {
             event::Event::Tick => {}
-            event::Event::Key(key_event) => update(&mut app, key_event)?,
+            event::Event::Key(key_event) => app.update(key_event)?,
         }
     }
 
     tui.exit()?;
-    Ok(())
-}
-
-fn update(app: &mut app::App, key_event: KeyEvent) -> Result<()> {
-    match key_event.code {
-        KeyCode::Up => app.increment_counter()?,
-        KeyCode::Down => app.decrement_counter()?,
-        KeyCode::Esc | KeyCode::Char('q') => app.exit(),
-        _ => {}
-    }
     Ok(())
 }
