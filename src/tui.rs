@@ -1,4 +1,4 @@
-use std::io;
+use std::{io, panic};
 
 use color_eyre::eyre::Result;
 use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen};
@@ -24,9 +24,15 @@ impl Tui {
     /// Initializes the terminal interface
     pub fn init(&mut self) -> Result<()> {
         terminal::enable_raw_mode()?;
-        // TODO: alternate mode?
         execute!(io::stderr(), EnterAlternateScreen)?;
-        // TODO: panic hook
+
+        // Avoid terminal messup if an unexpected error happens
+        let panic_hook = panic::take_hook();
+        panic::set_hook(Box::new(move |panic| {
+            Self::reset().expect("failed to reset the terminal");
+            panic_hook(panic);
+        }));
+
         self.terminal.clear()?;
         Ok(())
     }
