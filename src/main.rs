@@ -1,5 +1,6 @@
 mod app;
 mod event;
+mod test;
 mod tui;
 
 use color_eyre::eyre::Result;
@@ -9,7 +10,7 @@ use crate::{event::EventHandler, tui::Tui};
 
 fn main() -> Result<()> {
     color_eyre::install()?;
-    let mut app = app::App::default();
+    let mut app = app::App::new();
     let backend = CrosstermBackend::new(std::io::stderr());
     let terminal = Terminal::new(backend)?;
     let event_handler = EventHandler::new(250);

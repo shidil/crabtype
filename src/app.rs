@@ -3,10 +3,12 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Layout, Rect},
-    style::Stylize,
-    text::Line,
+    style::{Color, Modifier, Style, Stylize},
+    text::{Line, Span},
     widgets::{Block, Padding, Paragraph, Widget, Wrap},
 };
+
+use crate::test::Test;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum AppState {
@@ -15,13 +17,22 @@ pub enum AppState {
     Done,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct App {
     state: AppState,
+    test: Test,
     user_input: String,
 }
 
 impl App {
+    pub fn new() -> Self {
+        Self {
+            state: AppState::Running,
+            test: Test::random(),
+            user_input: String::new(),
+        }
+    }
+
     pub fn exit(&mut self) {
         self.state = AppState::Done;
     }
@@ -79,21 +90,37 @@ impl Widget for &App {
             .title(title.centered())
             .title_bottom(instructions.centered());
 
-        let target_text = Line::from(
-            "every morning, quiet coastal towns wake up before the rest of the world notices the light changing over the water. Fishermen check their lines along the timber jetty while bakers pull warm loaves from stone ovens, filling narrow streets with the scent of roasted grain and sea salt",
-        );
+        let target_chars: Vec<char> = self.test.material.chars().collect();
+        let typed_chars: Vec<char> = self.user_input.chars().collect();
 
-        Paragraph::new(target_text)
-            .centered()
-            .wrap(Wrap { trim: true })
-            .block(block)
-            .render(layout[0], buf);
+        let mut spans = Vec::with_capacity(target_chars.len());
 
-        Paragraph::new(self.user_input.clone())
+        for (i, &expected) in target_chars.iter().enumerate() {
+            let (ch, style) = match typed_chars.get(i) {
+                // correct at this point
+                Some(&actual) if actual == expected => {
+                    (expected, Style::default().fg(Color::White))
+                }
+                // wrong character typed
+                Some(&actual) => (actual, Style::default().fg(Color::Red)),
+                // current cursor position - to be typed next
+                None if i == typed_chars.len() => (
+                    expected,
+                    Style::default()
+                        .fg(Color::Gray)
+                        .add_modifier(Modifier::BOLD),
+                ),
+                // not typed yet
+                None => (expected, Style::default().fg(Color::Gray)),
+            };
+            spans.push(Span::styled(ch.to_string(), style));
+        }
+
+        Paragraph::new(Line::from(spans))
             .centered()
             .wrap(Wrap { trim: false })
-            .block(Block::bordered().padding(Padding::uniform(4)))
-            .render(layout[1], buf);
+            .block(block)
+            .render(layout[0], buf);
     }
 }
 
@@ -105,7 +132,7 @@ mod tests {
 
     #[test]
     fn test_app_user_typing() {
-        let mut app = App::default();
+        let mut app = App::new();
         app.type_word("the").unwrap();
         app.type_char(' ').unwrap();
         app.type_word("quick brown fox").unwrap();
@@ -117,7 +144,7 @@ mod tests {
 
     #[test]
     fn test_app_update() {
-        let mut app = App::default();
+        let mut app = App::new();
         for c in "the quick".chars() {
             app.update(KeyCode::Char(c).into()).unwrap();
         }
